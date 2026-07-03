@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Académie de Musique MCA — Neuchâtel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ivoire:#F8F2E2;
+    --craie:#FFFDF8;
+    --or:#CDAB74;
+    --or-fonce:#A8813F;
+    --acajou:#2B1D12;
+    --acajou-clair:#4A3626;
+    --fumee:#6B5D48;
+    --bordeaux:#6B2737;
+    --bordeaux-clair:#8C3A48;
+    --dispo:#4B6B4E;
+    --radius:14px;
+    --ombre: 0 10px 30px rgba(43,29,18,0.12);
+    --dur:0.4s;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+  *{box-sizing:border-box;}
+  html{font-size:112.5%;scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--ivoire);
+    color:var(--acajou);
+    font-family:'Work Sans',sans-serif;
+    font-size:1.05rem;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{
+    font-family:'Fraunces',serif;
+    color:var(--acajou);
+    margin:0 0 0.5em;
+    line-height:1.15;
+    font-weight:600;
+  }
+  a{color:inherit;text-decoration:none;}
+  button{font-family:inherit;cursor:pointer;}
+  img{max-width:100%;display:block;}
+  :focus-visible{outline:3px solid var(--or-fonce);outline-offset:3px;}
+
+  /* ---------- Rideau de transition ---------- */
+  .curtain{position:fixed;inset:0;z-index:9999;pointer-events:none;}
+  .curtain-panel{position:absolute;top:0;bottom:0;width:52%;background:var(--bordeaux);transition:transform var(--dur) cubic-bezier(.65,0,.35,1);}
+  .curtain-panel.left{left:0;transform:translateX(-100%);}
+  .curtain-panel.right{right:0;transform:translateX(100%);}
+  .curtain.active .curtain-panel.left{transform:translateX(0);}
+  .curtain.active .curtain-panel.right{transform:translateX(0);}
+
+  .demo-badge{
+    background:var(--acajou);color:var(--ivoire);text-align:center;
+    font-size:0.85rem;padding:8px 14px;letter-spacing:0.02em;
+  }
+  .demo-badge strong{color:var(--or);font-weight:500;}
+
+  /* ---------- Header ---------- */
+  header.topbar{
+    position:sticky;top:0;z-index:500;
+    background:rgba(248,242,226,0.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid rgba(43,29,18,0.08);
+  }
+  .nav-inner{
+    max-width:1180px;margin:0 auto;padding:16px 24px;
+    display:flex;align-items:center;gap:24px;
+  }
+  .logo{font-family:'Fraunces',serif;font-weight:700;font-size:1.5rem;color:var(--acajou);display:flex;flex-direction:column;line-height:1;}
+  .logo span{font-family:'Work Sans',sans-serif;font-weight:500;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--or-fonce);margin-top:4px;}
+  .main-nav{display:flex;gap:26px;margin:0 auto;flex-wrap:wrap;}
+  .main-nav a{
+    position:relative;font-size:1.02rem;font-weight:500;color:var(--acajou-clair);padding:6px 2px;
+  }
+  .main-nav a::after{
+    content:'';position:absolute;left:0;bottom:0;height:2px;width:0%;background:var(--or-fonce);
+    transition:width 0.3s ease;
+  }
+  .main-nav a:hover::after,.main-nav a.active::after{width:100%;}
+  .main-nav a.active{color:var(--bordeaux);}
+  .cta-nav{
+    background:var(--or);color:var(--acajou);border:none;padding:11px 22px;border-radius:8px;
+    font-size:1rem;font-weight:600;transition:all 0.25s ease;white-space:nowrap;
+  }
+  .cta-nav:hover{background:var(--or-fonce);color:var(--craie);transform:translateY(-2px);box-shadow:var(--ombre);}
+  .burger{display:none;background:none;border:none;flex-direction:column;gap:5px;padding:6px;}
+  .burger span{width:24px;height:2px;background:var(--acajou);display:block;}
+
+  @media (max-width:900px){
+    .main-nav{
+      position:absolute;top:100%;left:0;right:0;background:var(--craie);
+      flex-direction:column;gap:0;padding:8px 24px;max-height:0;overflow:hidden;
+      transition:max-height 0.35s ease;border-bottom:1px solid rgba(43,29,18,0.08);
+    }
+    .main-nav.open{max-height:420px;padding:16px 24px;}
+    .main-nav a{padding:12px 0;border-bottom:1px solid rgba(43,29,18,0.06);}
+    .burger{display:flex;}
+    .cta-nav{padding:9px 16px;font-size:0.92rem;}
+  }
+
+  /* ---------- Pages / sections ---------- */
+  main{max-width:1180px;margin:0 auto;padding:0 24px;}
+  .page[hidden]{display:none;}
+  section.block{padding:64px 0;}
+  .eyebrow{
+    display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:0.85rem;
+    color:var(--bordeaux);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:14px;
+  }
+  .lead{font-size:1.2rem;color:var(--fumee);max-width:640px;}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity 0.7s ease, transform 0.7s ease;}
+  .reveal.in-view{opacity:1;transform:translateY(0);}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:80px 0 40px;display:grid;grid-template-columns:1.1fr 0.9fr;gap:48px;align-items:center;}
+  .hero h1{font-size:clamp(2.4rem,4vw,3.6rem);}
+  .hero-actions{display:flex;gap:16px;margin-top:32px;flex-wrap:wrap;}
+  .btn-primary{
+    background:var(--or);color:var(--acajou);padding:15px 30px;border-radius:9px;border:none;
+    font-size:1.05rem;font-weight:600;transition:all 0.25s ease;position:relative;
+  }
+  .btn-primary:hover{background:var(--bordeaux);color:var(--ivoire);transform:translateY(-3px) scale(1.02);box-shadow:0 14px 30px rgba(107,39,55,0.3);}
+  .btn-secondary{
+    background:transparent;color:var(--acajou);padding:14px 28px;border-radius:9px;border:2px solid var(--or);
+    font-size:1.05rem;font-weight:600;transition:all 0.25s ease;
+  }
+  .btn-secondary:hover{background:var(--or);transform:translateY(-3px);}
+
+  .equalizer{display:flex;align-items:flex-end;gap:7px;height:180px;justify-content:center;
+    background:var(--craie);border-radius:var(--radius);box-shadow:var(--ombre);padding:24px;}
+  .equalizer span{width:11%;background:linear-gradient(var(--or),var(--bordeaux));border-radius:6px 6px 0 0;
+    animation:bounce 1.4s ease-in-out infinite;}
+  .equalizer span:nth-child(1){height:40%;animation-delay:0s;}
+  .equalizer span:nth-child(2){height:75%;animation-delay:0.15s;}
+  .equalizer span:nth-child(3){height:55%;animation-delay:0.3s;}
+  .equalizer span:nth-child(4){height:90%;animation-delay:0.45s;}
+  .equalizer span:nth-child(5){height:35%;animation-delay:0.6s;}
+  .equalizer span:nth-child(6){height:65%;animation-delay:0.75s;}
+  @keyframes bounce{0%,100%{transform:scaleY(0.6);}50%{transform:scaleY(1);}}
+
+  .stats-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:36px 0 10px;}
+  .stat-card{background:var(--craie);border-radius:var(--radius);padding:22px;text-align:center;
+    border:1px solid rgba(43,29,18,0.07);transition:transform 0.3s ease,box-shadow 0.3s ease;}
+  .stat-card:hover{transform:translateY(-6px);box-shadow:var(--ombre);border-color:var(--or);}
+  .stat-num{font-family:'Fraunces',serif;font-size:2.1rem;color:var(--bordeaux);font-weight:600;}
+  .stat-label{font-size:0.92rem;color:var(--fumee);margin-top:4px;}
+
+  /* ---------- Section headers ---------- */
+  .section-head{max-width:640px;margin-bottom:40px;}
+
+  /* ---------- Cards grid générique ---------- */
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;}
+  @media (max-width:900px){.grid-3{grid-template-columns:1fr 1fr;} .grid-4{grid-template-columns:1fr 1fr;} .hero{grid-template-columns:1fr;} .stats-strip{grid-template-columns:1fr 1fr;}}
+  @media (max-width:600px){.grid-3{grid-template-columns:1fr;} .grid-4{grid-template-columns:1fr;}}
+
+  .card{
+    background:var(--craie);border-radius:var(--radius);padding:26px;border:1px solid rgba(43,29,18,0.07);
+    transition:transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;position:relative;overflow:hidden;
+  }
+  .card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--or);
+    transform:scaleY(0);transform-origin:top;transition:transform 0.3s ease;}
+  .card:hover{transform:translateY(-8px);box-shadow:var(--ombre);border-color:var(--or);}
+  .card:hover::before{transform:scaleY(1);}
+  .card h3{font-size:1.25rem;margin-bottom:6px;}
+  .card .tag{
+    display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--bordeaux);
+    background:rgba(107,39,55,0.08);padding:3px 10px;border-radius:20px;margin-bottom:12px;letter-spacing:0.03em;
+  }
+  .card p{color:var(--fumee);font-size:0.98rem;margin-bottom:14px;}
+  .card .more{font-weight:600;color:var(--or-fonce);font-size:0.95rem;display:inline-flex;align-items:center;gap:6px;}
+  .card .more:hover{color:var(--bordeaux);}
+
+  /* ---------- Filtres ---------- */
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px;}
+  .filter-btn{
+    background:var(--craie);border:1px solid rgba(43,29,18,0.15);padding:10px 18px;border-radius:24px;
+    font-size:0.95rem;font-weight:500;color:var(--acajou-clair);transition:all 0.25s ease;
+  }
+  .filter-btn:hover{border-color:var(--or);}
+  .filter-btn.active{background:var(--acajou);color:var(--ivoire);border-color:var(--acajou);}
+  .course-card.is-hidden{display:none;}
+
+  /* ---------- Professeurs ---------- */
+  .prof-card{text-align:center;}
+  .prof-avatar{
+    width:84px;height:84px;border-radius:50%;margin:0 auto 16px;
+    background:linear-gradient(135deg,var(--or),var(--bordeaux));
+    display:flex;align-items:center;justify-content:center;color:var(--ivoire);
+    font-family:'Fraunces',serif;font-size:1.6rem;font-weight:600;
+    transition:transform 0.3s ease;
+  }
+  .prof-card:hover .prof-avatar{transform:scale(1.08) rotate(-4deg);}
+  .badge-dispo{
+    display:inline-flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--dispo);
+    background:rgba(75,107,78,0.1);padding:4px 12px;border-radius:20px;margin-top:10px;
+  }
+  .badge-dispo::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--dispo);}
+
+  /* ---------- Tarifs / simulateur ---------- */
+  .tarif-notice{
+    background:rgba(168,129,63,0.12);border:1px dashed var(--or-fonce);border-radius:10px;
+    padding:14px 18px;font-size:0.92rem;color:var(--acajou-clair);margin-bottom:32px;
+  }
+  .simulateur{background:var(--craie);border-radius:20px;box-shadow:var(--ombre);padding:36px;
+    display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center;margin-bottom:48px;}
+  @media (max-width:800px){.simulateur{grid-template-columns:1fr;}}
+  .sim-field{margin-bottom:20px;}
+  .sim-field label{display:block;font-size:0.9rem;color:var(--fumee);margin-bottom:8px;font-weight:500;}
+  select{
+    width:100%;padding:14px 16px;border-radius:9px;border:1px solid rgba(43,29,18,0.2);
+    font-size:1.05rem;background:var(--ivoire);color:var(--acajou);font-family:inherit;
+    transition:border-color 0.25s ease;
+  }
+  select:hover,select:focus{border-color:var(--or-fonce);}
+  .sim-result{background:var(--acajou);color:var(--ivoire);border-radius:14px;padding:30px;text-align:center;}
+  .sim-result .label{font-size:0.9rem;color:var(--or);text-transform:uppercase;letter-spacing:0.08em;}
+  .sim-result .price{font-family:'Fraunces',serif;font-size:3rem;font-weight:600;margin:10px 0;}
+  .sim-result .per-lesson{font-family:'IBM Plex Mono',monospace;font-size:0.95rem;color:rgba(248,242,226,0.7);}
+
+  table.tarif-table{width:100%;border-collapse:collapse;font-family:'IBM Plex Mono',monospace;font-size:0.95rem;margin-bottom:40px;}
+  table.tarif-table th, table.tarif-table td{padding:14px 16px;text-align:center;border-bottom:1px solid rgba(43,29,18,0.1);}
+  table.tarif-table th{background:var(--acajou);color:var(--ivoire);font-family:'Work Sans',sans-serif;font-weight:600;}
+  table.tarif-table tr:hover td{background:rgba(205,171,116,0.12);}
+
+  .decouverte{background:linear-gradient(120deg,var(--or),var(--or-fonce));border-radius:16px;padding:32px;
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;color:var(--acajou);}
+  .decouverte .price-big{font-family:'Fraunces',serif;font-size:2.4rem;font-weight:700;}
+
+  .inscription-panel{
+    margin-top:16px;background:var(--craie);border-radius:16px;padding:0;max-height:0;overflow:hidden;
+    transition:max-height 0.5s ease, padding 0.4s ease;border:1px solid rgba(43,29,18,0.08);
+  }
+  .inscription-panel.open{max-height:600px;padding:30px;margin-top:24px;}
+  .inscription-panel input{
+    width:100%;padding:13px 14px;border-radius:8px;border:1px solid rgba(43,29,18,0.2);
+    margin-bottom:14px;font-size:1rem;font-family:inherit;
+  }
+  .form-confirm{display:none;background:rgba(75,107,78,0.12);color:var(--dispo);padding:14px 18px;border-radius:10px;margin-top:14px;font-weight:500;}
+  .form-confirm.show{display:block;}
+
+  /* ---------- Espace élève ---------- */
+  .dashboard{background:var(--craie);border-radius:20px;box-shadow:var(--ombre);overflow:hidden;}
+  .dash-top{background:var(--acajou);color:var(--ivoire);padding:24px 30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+  .dash-top h3{color:var(--ivoire);margin:0;}
+  .dash-body{padding:30px;display:grid;grid-template-columns:1.3fr 1fr;gap:24px;}
+  @media (max-width:800px){.dash-body{grid-template-columns:1fr;}}
+  .dash-card{background:var(--ivoire);border-radius:12px;padding:20px;margin-bottom:16px;}
+  .progress-bar{height:8px;background:rgba(43,29,18,0.1);border-radius:6px;overflow:hidden;margin-top:10px;}
+  .progress-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--or),var(--bordeaux));width:0%;transition:width 1.4s ease;}
+  .chip-confirme{background:rgba(75,107,78,0.15);color:var(--dispo);font-size:0.8rem;padding:4px 12px;border-radius:20px;}
+
+  /* ---------- Actualités ---------- */
+  .actu-item{display:flex;gap:22px;padding:26px 0;border-bottom:1px solid rgba(43,29,18,0.1);}
+  .actu-date{font-family:'IBM Plex Mono',monospace;color:var(--bordeaux);min-width:110px;font-size:0.9rem;padding-top:4px;}
+  .actu-item:hover .actu-date{color:var(--or-fonce);}
+  .actu-content h3{font-size:1.2rem;margin-bottom:6px;}
+  .actu-content p{color:var(--fumee);margin-bottom:10px;}
+  .actu-cta{font-size:0.9rem;font-weight:600;color:var(--or-fonce);}
+
+  /* ---------- Contact ---------- */
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;}
+  @media (max-width:800px){.contact-grid{grid-template-columns:1fr;}}
+  .contact-form input, .contact-form select, .contact-form textarea{
+    width:100%;padding:14px 16px;border-radius:9px;border:1px solid rgba(43,29,18,0.2);
+    font-size:1rem;font-family:inherit;margin-bottom:16px;background:var(--craie);
+  }
+  .contact-form textarea{min-height:120px;resize:vertical;}
+  .info-line{display:flex;gap:14px;margin-bottom:20px;align-items:flex-start;}
+  .info-icon{width:38px;height:38px;border-radius:50%;background:rgba(205,171,116,0.2);color:var(--bordeaux);
+    display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
+  .map-block{margin-top:24px;height:200px;border-radius:14px;background:repeating-linear-gradient(45deg,var(--craie),var(--craie) 10px,var(--ivoire) 10px,var(--ivoire) 20px);
+    display:flex;align-items:center;justify-content:center;color:var(--fumee);font-size:0.9rem;border:1px solid rgba(43,29,18,0.1);}
+
+  /* ---------- Footer ---------- */
+  footer{background:var(--acajou);color:rgba(248,242,226,0.8);margin-top:60px;}
+  .footer-inner{max-width:1180px;margin:0 auto;padding:50px 24px 30px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:36px;}
+  @media (max-width:800px){.footer-inner{grid-template-columns:1fr;}}
+  footer h4{color:var(--ivoire);font-size:1.05rem;margin-bottom:16px;}
+  footer a{display:block;padding:6px 0;color:rgba(248,242,226,0.75);transition:color 0.2s ease;}
+  footer a:hover{color:var(--or);}
+  .footer-bottom{border-top:1px solid rgba(248,242,226,0.15);text-align:center;padding:20px;font-size:0.85rem;color:rgba(248,242,226,0.55);}
+</style>
+</head>
+<body>
+
+<div class="curtain" id="curtain"><div class="curtain-panel left"></div><div class="curtain-panel right"></div></div>
+
+<div class="demo-badge">Prototype de démonstration — proposition de refonte réalisée par <strong>Oukpandeyobi Kossivi</strong>, développeur web &amp; mobile</div>
+
+<header class="topbar">
+  <div class="nav-inner">
+    <a href="#accueil" class="logo" data-nav="accueil">MCA<span>Académie de Musique</span></a>
+    <nav class="main-nav" id="mainNav">
+      <a href="#accueil" data-nav="accueil">Accueil</a>
+      <a href="#ecole" data-nav="ecole">L'école</a>
+      <a href="#cours" data-nav="cours">Cours</a>
+      <a href="#professeurs" data-nav="professeurs">Professeurs</a>
+      <a href="#tarifs" data-nav="tarifs">Tarifs</a>
+      <a href="#espace-eleve" data-nav="espace-eleve">Espace élève</a>
+      <a href="#actualites" data-nav="actualites">Actualités</a>
+      <a href="#contact" data-nav="contact">Contact</a>
+    </nav>
+    <button class="cta-nav" data-nav="tarifs">S'inscrire</button>
+    <button class="burger" id="burger" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ACCUEIL -->
+  <section class="page" id="accueil" data-page>
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Neuchâtel · depuis 15 ans</div>
+        <h1>Chaque instrument a une histoire à raconter. Venez écrire la vôtre.</h1>
+        <p class="lead">Violon, piano, guitare, harpe, chant et sept autres disciplines, enseignés par des musiciens professionnels au cœur de Neuchâtel — en cours individuels, à votre rythme.</p>
+        <div class="hero-actions">
+          <button class="btn-primary" data-nav="tarifs">Réserver un cours d'essai</button>
+          <button class="btn-secondary" data-nav="cours">Découvrir nos cours</button>
+        </div>
+      </div>
+      <div class="equalizer" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-card reveal"><div class="stat-num">15</div><div class="stat-label">ans d'expérience</div></div>
+      <div class="stat-card reveal"><div class="stat-num">12</div><div class="stat-label">disciplines enseignées</div></div>
+      <div class="stat-card reveal"><div class="stat-num">2</div><div class="stat-label">adresses au centre-ville</div></div>
+      <div class="stat-card reveal"><div class="stat-num">111.–</div><div class="stat-label">forfait découverte (CHF)</div></div>
+    </div>
+
+    <section class="block">
+      <div class="section-head reveal">
+        <div class="eyebrow">Notre catalogue</div>
+        <h2>Un instrument pour chaque envie</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card reveal">
+          <span class="tag">Cordes</span>
+          <h3>Violon &amp; alto</h3>
+          <p>Technique, justesse et musicalité, du premier archet aux morceaux de concert.</p>
+          <a class="more" data-nav="cours">Voir le cours →</a>
+        </div>
+        <div class="card reveal">
+          <span class="tag">Clavier</span>
+          <h3>Piano</h3>
+          <p>Classique, jazz ou variété : un répertoire choisi selon vos goûts.</p>
+          <a class="more" data-nav="cours">Voir le cours →</a>
+        </div>
+        <div class="card reveal">
+          <span class="tag">Voix</span>
+          <h3>Chant</h3>
+          <p>Placement de voix, respiration et interprétation, en toute confiance.</p>
+          <a class="more" data-nav="cours">Voir le cours →</a>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ECOLE -->
+  <section class="page" id="ecole" data-page hidden>
+    <section class="block">
+      <div class="eyebrow">L'école</div>
+      <h2 class="reveal">Une académie de musiciens, pour musiciens en devenir</h2>
+      <p class="lead reveal">Installée au centre-ville de Neuchâtel depuis quinze ans, l'Académie de Musique MCA réunit des professeurs professionnels aux compétences pédagogiques reconnues, choisis pour leur personnalité autant que pour leurs connaissances musicales.</p>
+
+      <div class="grid-3" style="margin-top:48px;">
+        <div class="card reveal">
+          <h3>Notre approche</h3>
+          <p>Un enseignement dans un esprit positif et valorisant, qui s'adapte aux ambitions et aux aptitudes de chaque élève, quel que soit son âge.</p>
+        </div>
+        <div class="card reveal">
+          <h3>Notre direction</h3>
+          <p>L'académie est dirigée par <strong>Etienne Frenk</strong> (violoncelle) et <strong>Bernard Simond</strong>, entourés d'une équipe de musiciens actifs sur scène comme en pédagogie.</p>
+        </div>
+        <div class="card reveal">
+          <h3>Nos locaux</h3>
+          <p>Deux adresses au cœur de Neuchâtel : Faubourg de l'Hôpital 82 et Rue de la Côte 49, facilement accessibles à pied depuis la gare.</p>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- COURS -->
+  <section class="page" id="cours" data-page hidden>
+    <section class="block">
+      <div class="eyebrow">Cours</div>
+      <h2 class="reveal">Douze disciplines, un seul objectif : progresser avec plaisir</h2>
+      <p class="lead reveal">Cours individuels de 30, 45 ou 60 minutes, ou cours collectifs selon la discipline. Filtrez par famille d'instrument pour trouver le vôtre.</p>
+
+      <div class="filters reveal">
+        <button class="filter-btn active" data-filter="tous">Tous les cours</button>
+        <button class="filter-btn" data-filter="cordes">Cordes</button>
+        <button class="filter-btn" data-filter="vent">Vents</button>
+        <button class="filter-btn" data-filter="clavier-voix">Clavier &amp; voix</button>
+        <button class="filter-btn" data-filter="eveil">Éveil &amp; théorie</button>
+      </div>
+
+      <div class="grid-3" id="coursGrid">
+        <div class="card course-card reveal" data-category="cordes"><span class="tag">Cordes</span><h3>Violon &amp; alto</h3><p>Du premier son à la sonate, une pédagogie progressive et exigeante.</p><a class="more" data-nav="professeurs">Voir les professeurs →</a></div>
+        <div class="card course-card reveal" data-category="cordes"><span class="tag">Cordes</span><h3>Violoncelle &amp; contrebasse</h3><p>Posture, sonorité et musique de chambre dès les premières années.</p><a class="more" data-nav="professeurs">Voir les professeurs →</a></div>
+        <div class="card course-card reveal" data-category="cordes"><span class="tag">Cordes</span><h3>Guitare &amp; oud</h3><p>Classique, actuelle ou traditionnelle, selon votre répertoire de cœur.</p><a class="more" data-nav="professeurs">Voir les professeurs →</a></div>
+        <div class="card course-card reveal" data-category="clavier-voix"><span class="tag">Clavier</span><h3>Piano</h3><p>Un enseignement personnalisé, du débutant au niveau avancé.</p><a class="more" data-nav="professeurs">Voir les professeurs →</a></div>
+        <div class="card course-card reveal" data-category="cordes"><span class="tag">Cordes</span><h3>Harpe</h3><p>Harpe celtique ou de concert, dans un cadre chaleureux et patient.</p><a class="more" data-nav="professeurs">Voir les professeurs →</a></div>
+        <div class="card course-card reveal" data-category="clavier-voix"><span class="tag">Voix</span><h3>Chant</h3><p>Technique vocale et interprétation, tous styles confondus.</p><a class="more" data-nav="professeurs">Voir les professeurs →</a></div>
+        <div class="card course-card reveal" data-category="vent"><span class="tag">Vents</span><h3>Clarinette &amp; saxophone</h3><p>Souffle, justesse et répertoire, du classique au jazz.</p><a class="more" data-nav="professeurs">Voir les professeurs →</a></div>
+        <div class="card course-card reveal" data-category="vent"><span class="tag">Vents</span><h3>Flûte traversière</h3><p>Une discipline exigeante enseignée avec rigueur et douceur.</p><a class="more" data-nav="professeurs">Voir les professeurs →</a></div>
+        <div class="card course-card reveal" data-category="vent"><span class="tag">Vents</span><h3>Accordéon</h3><p>Un instrument complet, du musette au répertoire classique.</p><a class="more" data-nav="professeurs">Voir les professeurs →</a></div>
+        <div class="card course-card reveal" data-category="eveil"><span class="tag">Éveil</span><h3>Éveil &amp; initiation musicale</h3><p>La première rencontre avec la musique, dès le plus jeune âge.</p><a class="more" data-nav="professeurs">Voir les professeurs →</a></div>
+        <div class="card course-card reveal" data-category="eveil"><span class="tag">Théorie</span><h3>Théorie musicale</h3><p>Solfège et culture musicale, en complément de la pratique instrumentale.</p><a class="more" data-nav="professeurs">Voir les professeurs →</a></div>
+        <div class="card course-card reveal" data-category="eveil"><span class="tag">Ensemble</span><h3>Musique d'ensemble</h3><p>Jouer avec d'autres élèves : écoute, rythme et plaisir partagé.</p><a class="more" data-nav="professeurs">Voir les professeurs →</a></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- PROFESSEURS -->
+  <section class="page" id="professeurs" data-page hidden>
+    <section class="block">
+      <div class="eyebrow">Professeurs</div>
+      <h2 class="reveal">Des musiciens professionnels, choisis pour leur pédagogie</h2>
+      <p class="lead reveal">Chaque professeur affiche ses disponibilités réelles : plus besoin d'appeler pour savoir s'il reste une place.</p>
+
+      <div class="grid-4" style="margin-top:36px;">
+        <div class="card prof-card reveal"><div class="prof-avatar">EF</div><h3>Etienne Frenk</h3><p>Violoncelle · Direction</p><span class="badge-dispo">Places disponibles</span></div>
+        <div class="card prof-card reveal"><div class="prof-avatar">BS</div><h3>Bernard Simond</h3><p>Direction</p><span class="badge-dispo">Places disponibles</span></div>
+        <div class="card prof-card reveal"><div class="prof-avatar">AS</div><h3>Audrey Sanchez</h3><p>Violon</p><span class="badge-dispo">Places disponibles</span></div>
+        <div class="card prof-card reveal"><div class="prof-avatar">FF</div><h3>Florence Flammer</h3><p>Flûte traversière</p><span class="badge-dispo">Places disponibles</span></div>
+        <div class="card prof-card reveal"><div class="prof-avatar">LC</div><h3>Lorelei Coker</h3><p>Harpe</p><span class="badge-dispo">Places disponibles</span></div>
+        <div class="card prof-card reveal"><div class="prof-avatar">LG</div><h3>Laurence Guillod</h3><p>Chant</p><span class="badge-dispo">Places disponibles</span></div>
+      </div>
+    </section>
+  </section>
+
+  <!-- TARIFS -->
+  <section class="page" id="tarifs" data-page hidden>
+    <section class="block">
+      <div class="eyebrow">Tarifs</div>
+      <h2 class="reveal">Simulez votre forfait en quelques secondes</h2>
+      <p class="lead reveal">Choisissez la durée et le nombre de leçons : le prix s'affiche instantanément, sans appel ni email.</p>
+
+      <div class="tarif-notice reveal">Chiffres à titre indicatif pour cette démonstration — à remplacer par les tarifs exacts de l'Académie avant toute mise en ligne.</div>
+
+      <div class="simulateur reveal">
+        <div>
+          <div class="sim-field">
+            <label for="simDuree">Durée du cours</label>
+            <select id="simDuree">
+              <option value="30">30 minutes</option>
+              <option value="45">45 minutes</option>
+              <option value="60">60 minutes</option>
+            </select>
+          </div>
+          <div class="sim-field">
+            <label for="simLecons">Nombre de leçons</label>
+            <select id="simLecons">
+              <option value="5">5 leçons</option>
+              <option value="8">8 leçons</option>
+              <option value="11">11 leçons</option>
+              <option value="14">14 leçons</option>
+              <option value="18">18 leçons</option>
+            </select>
+          </div>
+        </div>
+        <div class="sim-result">
+          <div class="label">Prix du forfait</div>
+          <div class="price" id="simPrix">CHF 215.–</div>
+          <div class="per-lesson" id="simDetail">soit CHF 43.– / leçon</div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btnInscription">Démarrer mon inscription avec ce forfait</button>
+
+      <div class="inscription-panel" id="inscriptionPanel">
+        <h3>Demande d'inscription</h3>
+        <p style="color:var(--fumee);margin-top:-8px;">Formulaire de démonstration — en production, il crée directement le compte Espace élève.</p>
+        <input type="text" placeholder="Nom et prénom">
+        <input type="email" placeholder="Adresse email">
+        <input type="tel" placeholder="Téléphone">
+        <button class="btn-primary" id="btnEnvoyerInscription" type="button">Envoyer ma demande</button>
+        <div class="form-confirm" id="inscriptionConfirm">Merci ! Votre demande a bien été enregistrée — l'Académie vous recontacte sous 24 h.</div>
+      </div>
+
+      <h2 style="margin-top:64px;" class="reveal">Grille tarifaire complète</h2>
+      <table class="tarif-table reveal">
+        <thead><tr><th>Forfait</th><th>Leçons</th><th>30 min</th><th>45 min</th><th>60 min</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>5</td><td>215.–</td><td>323.–</td><td>430.–</td></tr>
+          <tr><td>B</td><td>8</td><td>332.–</td><td>498.–</td><td>664.–</td></tr>
+          <tr><td>C</td><td>11</td><td>440.–</td><td>660.–</td><td>880.–</td></tr>
+          <tr><td>D</td><td>14</td><td>539.–</td><td>812.–</td><td>1078.–</td></tr>
+          <tr><td>E</td><td>18</td><td>666.–</td><td>999.–</td><td>1332.–</td></tr>
+        </tbody>
+      </table>
+
+      <div class="decouverte reveal">
+        <div><h3 style="color:var(--acajou);">Forfait découverte</h3><p style="margin:0;">3 leçons de 30 minutes, réservé à votre première inscription.</p></div>
+        <div class="price-big">CHF 111.–</div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ESPACE ELEVE -->
+  <section class="page" id="espace-eleve" data-page hidden>
+    <section class="block">
+      <div class="eyebrow">Espace élève</div>
+      <h2 class="reveal">Votre planning, vos factures, votre professeur — en un seul endroit</h2>
+      <p class="lead reveal">Aperçu de l'espace personnel proposé à chaque élève et parent après inscription.</p>
+
+      <div class="dashboard reveal">
+        <div class="dash-top">
+          <h3>Bonjour Camille 👋</h3>
+          <span class="chip-confirme">Cours confirmé</span>
+        </div>
+        <div class="dash-body">
+          <div>
+            <div class="dash-card">
+              <strong>Prochain cours</strong>
+              <p style="margin:8px 0 0;color:var(--fumee);">Piano avec Clémentine Spinosi — jeudi 16h00</p>
+            </div>
+            <div class="dash-card">
+              <strong>Messagerie</strong>
+              <p style="margin:8px 0 0;color:var(--fumee);">« Pas de souci pour décaler le cours de vendredi à 17h. » — votre professeur</p>
+            </div>
+          </div>
+          <div>
+            <div class="dash-card">
+              <strong>Progression du forfait</strong>
+              <div class="progress-bar"><span id="dashProgress"></span></div>
+              <p style="margin:8px 0 0;color:var(--fumee);font-size:0.9rem;">6 leçons sur 11 effectuées</p>
+            </div>
+            <div class="dash-card">
+              <strong>Mes factures</strong>
+              <p style="margin:8px 0 0;color:var(--fumee);font-size:0.9rem;">Dernière facture : CHF 440.– — payée</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- ACTUALITES -->
+  <section class="page" id="actualites" data-page hidden>
+    <section class="block">
+      <div class="eyebrow">Actualités</div>
+      <h2 class="reveal">La vie de l'académie</h2>
+
+      <div class="actu-item reveal">
+        <div class="actu-date">Été 2026</div>
+        <div class="actu-content">
+          <h3>Pause estivale</h3>
+          <p>L'Académie ferme du 13 juillet au 17 août 2026. Reprise des cours dès la rentrée d'août, dans la bonne humeur.</p>
+        </div>
+      </div>
+      <div class="actu-item reveal">
+        <div class="actu-date">Rentrée 2025-2026</div>
+        <div class="actu-content">
+          <h3>Une nouvelle professeure de piano rejoint l'équipe</h3>
+          <p>Toute l'équipe pédagogique lui souhaite la bienvenue dans un environnement stimulant et épanouissant.</p>
+        </div>
+      </div>
+      <div class="actu-item reveal">
+        <div class="actu-date">Décembre</div>
+        <div class="actu-content">
+          <h3>Audition de Noël</h3>
+          <p>Un moment musical féérique réunissant les classes de chant, violon, flûte, harpe et violoncelle.</p>
+          <a class="actu-cta" data-nav="contact">S'inscrire à un événement →</a>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="page" id="contact" data-page hidden>
+    <section class="block">
+      <div class="eyebrow">Contact</div>
+      <h2 class="reveal">Parlons de votre projet musical</h2>
+
+      <div class="contact-grid">
+        <form class="contact-form reveal" id="contactForm">
+          <input type="text" placeholder="Nom et prénom" required>
+          <input type="email" placeholder="Adresse email" required>
+          <select><option>Sujet : inscription</option><option>Sujet : tarifs</option><option>Sujet : autre</option></select>
+          <textarea placeholder="Votre message"></textarea>
+          <button class="btn-primary" type="submit">Envoyer le message</button>
+          <div class="form-confirm" id="contactConfirm">Merci, votre message a bien été envoyé — réponse sous 24 h.</div>
+        </form>
+
+        <div class="reveal">
+          <div class="info-line"><div class="info-icon">①</div><div><strong>Faubourg de l'Hôpital 82</strong><br>2000 Neuchâtel</div></div>
+          <div class="info-line"><div class="info-icon">②</div><div><strong>Rue de la Côte 49</strong><br>2000 Neuchâtel</div></div>
+          <div class="info-line"><div class="info-icon">☎</div><div>+41 32 725 55 66</div></div>
+          <div class="info-line"><div class="info-icon">✉</div><div>info@academiedemusiquemca.ch</div></div>
+          <div class="map-block">Carte interactive — à intégrer en production</div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <h4>Académie de Musique MCA</h4>
+      <p style="max-width:280px;color:rgba(248,242,226,0.65);">Cours de musique individuels et collectifs au centre-ville de Neuchâtel, depuis 15 ans.</p>
+    </div>
+    <div>
+      <h4>Navigation</h4>
+      <a data-nav="cours">Nos cours</a>
+      <a data-nav="professeurs">Nos professeurs</a>
+      <a data-nav="tarifs">Tarifs</a>
+      <a data-nav="espace-eleve">Espace élève</a>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <a data-nav="contact">Faubourg de l'Hôpital 82, Neuchâtel</a>
+      <a href="tel:+41327255566">+41 32 725 55 66</a>
+      <a href="mailto:info@academiedemusiquemca.ch">info@academiedemusiquemca.ch</a>
+    </div>
+  </div>
+  <div class="footer-bottom">Prototype de démonstration — proposition de refonte non affiliée au site officiel actuel.</div>
+</footer>
+
+<script>
+  // ---------- Navigation multipage avec transition "rideau" ----------
+  var curtain = document.getElementById('curtain');
+  var pages = document.querySelectorAll('.page');
+  var navLinks = document.querySelectorAll('[data-nav]');
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function setActiveNav(id){
+    document.querySelectorAll('.main-nav a').forEach(function(a){
+      a.classList.toggle('active', a.dataset.nav === id);
+    });
+  }
+
+  function showPage(id){
+    pages.forEach(function(p){ p.hidden = (p.id !== id); });
+    setActiveNav(id);
+    window.scrollTo({top:0, behavior: reduceMotion ? 'auto' : 'smooth'});
+    initReveal();
+    if(id === 'espace-eleve'){
+      setTimeout(function(){
+        var bar = document.getElementById('dashProgress');
+        if(bar){ bar.style.width = '55%'; }
+      }, 200);
+    }
+  }
+
+  function navigateTo(id){
+    var target = document.getElementById(id);
+    if(!target) return;
+    history.pushState(null, '', '#' + id);
+    var mainNav = document.getElementById('mainNav');
+    mainNav.classList.remove('open');
+
+    if(reduceMotion){
+      showPage(id);
+      return;
+    }
+    curtain.classList.add('active');
+    setTimeout(function(){
+      showPage(id);
+      setTimeout(function(){
+        curtain.classList.remove('active');
+      }, 60);
+    }, 420);
+  }
+
+  navLinks.forEach(function(el){
+    el.addEventListener('click', function(e){
+      e.preventDefault();
+      navigateTo(el.dataset.nav);
+    });
+  });
+
+  window.addEventListener('popstate', function(){
+    var id = location.hash.replace('#','') || 'accueil';
+    showPage(id);
+  });
+
+  // ---------- Menu mobile ----------
+  document.getElementById('burger').addEventListener('click', function(){
+    document.getElementById('mainNav').classList.toggle('open');
+  });
+
+  // ---------- Reveal au scroll ----------
+  function initReveal(){
+    var els = document.querySelectorAll('.reveal:not(.in-view)');
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry, i){
+        if(entry.isIntersecting){
+          setTimeout(function(){ entry.target.classList.add('in-view'); }, i * 60);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {threshold:0.12});
+    els.forEach(function(el){ observer.observe(el); });
+  }
+
+  // ---------- Filtres Cours ----------
+  document.querySelectorAll('.filter-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.filter-btn').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var f = btn.dataset.filter;
+      document.querySelectorAll('.course-card').forEach(function(card){
+        card.classList.toggle('is-hidden', f !== 'tous' && card.dataset.category !== f);
+      });
+    });
+  });
+
+  // ---------- Simulateur de tarif ----------
+  var prix = {
+    "5":  {"30":215, "45":323, "60":430},
+    "8":  {"30":332, "45":498, "60":664},
+    "11": {"30":440, "45":660, "60":880},
+    "14": {"30":539, "45":812, "60":1078},
+    "18": {"30":666, "45":999, "60":1332}
+  };
+  function updateSimulateur(){
+    var d = document.getElementById('simDuree').value;
+    var l = document.getElementById('simLecons').value;
+    var total = prix[l][d];
+    var perLesson = Math.round(total / parseInt(l));
+    document.getElementById('simPrix').textContent = 'CHF ' + total.toLocaleString('fr-CH') + '.–';
+    document.getElementById('simDetail').textContent = 'soit CHF ' + perLesson + '.– / leçon';
+  }
+  document.getElementById('simDuree').addEventListener('change', updateSimulateur);
+  document.getElementById('simLecons').addEventListener('change', updateSimulateur);
+
+  // ---------- Panneau d'inscription ----------
+  document.getElementById('btnInscription').addEventListener('click', function(){
+    document.getElementById('inscriptionPanel').classList.toggle('open');
+  });
+  document.getElementById('btnEnvoyerInscription').addEventListener('click', function(){
+    document.getElementById('inscriptionConfirm').classList.add('show');
+  });
+
+  // ---------- Formulaire de contact ----------
+  document.getElementById('contactForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    document.getElementById('contactConfirm').classList.add('show');
+    this.reset();
+  });
+
+  // ---------- Initialisation ----------
+  var startId = location.hash.replace('#','') || 'accueil';
+  if(!document.getElementById(startId)){ startId = 'accueil'; }
+  showPage(startId);
+</script>
+
+</body>
+</html>
